@@ -21,6 +21,9 @@ export function setupCameras(scene: Scene, canvas: HTMLCanvasElement, carRoot: T
   camExplorar.lowerRadiusLimit = 4;   // no dejar acercarse tanto que se meta dentro del auto
   camExplorar.upperRadiusLimit = 25;  // ni alejarse tanto que se pierda
   camExplorar.wheelPrecision = 30;    // sensibilidad del zoom con scroll/pellizco
+  camExplorar.wheelPrecision = 30;
+camExplorar.lowerBetaLimit = 0.15;              // no dejar mirar desde abajo del suelo
+camExplorar.upperBetaLimit = Math.PI / 2.1;     // no dejar llegar a vista totalmente cenital/plana
 
   let modoActual: ModoCamara = "conducir";
   scene.activeCamera = camConducir;

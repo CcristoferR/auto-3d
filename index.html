@@ -24,11 +24,53 @@
         z-index: 10;
       }
       #btnModo:active { background: rgba(15, 15, 20, 1); transform: scale(0.97); }
+
+      #controlesTouch {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        grid-template-columns: repeat(3, 60px);
+        grid-template-rows: repeat(2, 60px);
+        gap: 8px;
+        z-index: 10;
+      }
+
+      /* Solo se muestran (display: grid) en dispositivos táctiles reales.
+         En desktop, donde el input principal es mouse, quedan ocultos. */
+      @media (hover: none) and (pointer: coarse) {
+        #controlesTouch {
+          display: grid;
+        }
+      }
+
+      .btnTouch {
+        background: rgba(15, 15, 20, 0.75);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 12px;
+        font-size: 22px;
+        backdrop-filter: blur(4px);
+        touch-action: none;
+        user-select: none;
+      }
+      .btnTouch:active { background: rgba(255, 255, 255, 0.3); }
+      #btnIzq { grid-column: 1; grid-row: 2; }
+      #btnAdelante { grid-column: 2; grid-row: 1; }
+      #btnAtras { grid-column: 2; grid-row: 2; }
+      #btnDer { grid-column: 3; grid-row: 2; }
     </style>
   </head>
   <body>
     <canvas id="renderCanvas"></canvas>
     <button id="btnModo">🚗 Modo: Conducir</button>
+    <div id="controlesTouch">
+      <button id="btnIzq" class="btnTouch">⟲</button>
+      <button id="btnAdelante" class="btnTouch">▲</button>
+      <button id="btnAtras" class="btnTouch">▼</button>
+      <button id="btnDer" class="btnTouch">⟳</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
