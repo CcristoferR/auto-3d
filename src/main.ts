@@ -28,10 +28,15 @@ obstaculos.forEach((m) => shadowGenerator.addShadowCaster(m));
 const car = createCar(scene);
 car.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
 
-const peatonNPC = crearPeatonAutonomo(scene);
-peatonNPC.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
+// Tres peatones de ambiente, cada uno con su propia vereda, punto de
+// partida y velocidad — para que no se vean como clones sincronizados.
+const peatones = [
+  crearPeatonAutonomo(scene, { nombre: "npc1", xVereda: -7.3, zInicial: -38, velocidad: 1.2 }),
+  crearPeatonAutonomo(scene, { nombre: "npc2", xVereda: 7.3, zInicial: 20, direccionInicial: -1, velocidad: 1.0 }),
+  crearPeatonAutonomo(scene, { nombre: "npc3", xVereda: -7.3, zInicial: 8, direccionInicial: -1, velocidad: 1.4 }),
+];
+peatones.forEach((p) => p.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m)));
 
-// Personaje controlable: arranca al lado del auto, oculto (empiezas "dentro" del auto).
 const { root: personaje, piernaIzq, piernaDer, brazoIzq, brazoDer } = crearPersonajeVisual(scene, "jugador");
 personaje.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
 personaje.position = car.position.add(new Vector3(1.8, 0, 0));
@@ -42,13 +47,10 @@ setupReflectiveGround(scene, suelo, [
   ...obstaculos,
   ...car.getChildMeshes(),
   ...personaje.getChildMeshes(),
-  ...peatonNPC.getChildMeshes(),
+  ...peatones.flatMap((p) => p.getChildMeshes()),
 ]);
 
 const estado = crearEstadoControl();
-
-// El personaje a pie también choca contra el auto estacionado, además de
-// edificios/pilares/farolas/árboles.
 const obstaculosPersonaje = [...obstaculos, ...car.getChildMeshes()];
 
 setupCarControls(scene, car, obstaculos, estado);

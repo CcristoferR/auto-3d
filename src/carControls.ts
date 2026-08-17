@@ -16,9 +16,12 @@ export function setupCarControls(scene: Scene, carRoot: TransformNode, obstaculo
 
   const carroceria = scene.getMeshByName("carroceria") as Mesh;
 
+  const ruedas = [0, 1, 2, 3].map((i) => scene.getMeshByName(`rueda_${i}`) as Mesh);
+  const radioRueda = 0.35;
+
   scene.onBeforeRenderObservable.add(() => {
     if (estado.entidadActiva !== "auto") {
-      velocidadActual = 0; // se "estaciona" en seco al bajarse
+      velocidadActual = 0;
       return;
     }
 
@@ -46,5 +49,9 @@ export function setupCarControls(scene: Scene, carRoot: TransformNode, obstaculo
       carRoot.position.copyFrom(posAnterior);
       velocidadActual = 0;
     }
+
+    ruedas.forEach((rueda) => {
+      rueda.rotation.x += velocidadActual / radioRueda;
+    });
   });
 }
