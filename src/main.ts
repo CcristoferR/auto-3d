@@ -28,8 +28,6 @@ obstaculos.forEach((m) => shadowGenerator.addShadowCaster(m));
 const car = createCar(scene);
 car.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
 
-// Tres peatones de ambiente, cada uno con su propia vereda, punto de
-// partida y velocidad — para que no se vean como clones sincronizados.
 const peatones = [
   crearPeatonAutonomo(scene, { nombre: "npc1", xVereda: -7.3, zInicial: -38, velocidad: 1.2 }),
   crearPeatonAutonomo(scene, { nombre: "npc2", xVereda: 7.3, zInicial: 20, direccionInicial: -1, velocidad: 1.0 }),
@@ -37,7 +35,9 @@ const peatones = [
 ];
 peatones.forEach((p) => p.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m)));
 
-const { root: personaje, piernaIzq, piernaDer, brazoIzq, brazoDer } = crearPersonajeVisual(scene, "jugador");
+const {
+  root: personaje, piernaIzq, piernaDer, rodillaIzq, rodillaDer, brazoIzq, brazoDer, codoIzq, codoDer,
+} = crearPersonajeVisual(scene, "jugador");
 personaje.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
 personaje.position = car.position.add(new Vector3(1.8, 0, 0));
 personaje.setEnabled(false);
@@ -54,7 +54,10 @@ const estado = crearEstadoControl();
 const obstaculosPersonaje = [...obstaculos, ...car.getChildMeshes()];
 
 setupCarControls(scene, car, obstaculos, estado);
-setupPersonajeControls(scene, personaje, piernaIzq, piernaDer, brazoIzq, brazoDer, obstaculosPersonaje, estado);
+setupPersonajeControls(
+  scene, personaje, piernaIzq, piernaDer, rodillaIzq, rodillaDer, brazoIzq, brazoDer, codoIzq, codoDer,
+  obstaculosPersonaje, estado
+);
 setupTouchControls();
 
 const { alternarModo, getModo, camConducir, camExplorar, actualizarCamaraSeguimiento } =
@@ -69,6 +72,7 @@ btnModo.addEventListener("click", () => {
 });
 
 const btnEntidad = document.getElementById("btnEntidad") as HTMLButtonElement;
+
 btnEntidad.addEventListener("click", () => {
   if (estado.entidadActiva === "auto") {
     const lateral = new Vector3(Math.cos(car.rotation.y), 0, -Math.sin(car.rotation.y)).scale(1.8);
@@ -76,13 +80,24 @@ btnEntidad.addEventListener("click", () => {
     personaje.rotation.y = car.rotation.y;
     personaje.setEnabled(true);
     estado.entidadActiva = "personaje";
-    btnEntidad.textContent = "🚗 Subir al auto";
   } else {
     personaje.setEnabled(false);
     estado.entidadActiva = "auto";
-    btnEntidad.textContent = "🚶 Bajar del auto";
   }
   actualizarCamaraSeguimiento();
+});
+
+const distanciaMaxima = 3;
+
+scene.onBeforeRenderObservable.add(() => {
+  if (estado.entidadActiva === "auto") {
+    btnEntidad.style.display = "block";
+    btnEntidad.textContent = "🚶 Bajar del auto";
+  } else {
+    const distancia = Vector3.Distance(personaje.position, car.position);
+    btnEntidad.style.display = distancia <= distanciaMaxima ? "block" : "none";
+    btnEntidad.textContent = "🚗 Subir al auto";
+  }
 });
 
 setupWebXR(scene, floorMeshes, car);
