@@ -1,19 +1,21 @@
-import { Engine, Scene, FreeCamera, HemisphericLight, MeshBuilder, Vector3 } from "@babylonjs/core";
+import { Engine, Scene, FreeCamera, HemisphericLight, Vector3 } from "@babylonjs/core";
+import { createWorld } from "./world";
+import { createCar } from "./car";
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
 const engine = new Engine(canvas, true);
 const scene = new Scene(engine);
 
-// Cámara temporal solo para confirmar que la escena funciona.
-const camera = new FreeCamera("cam", new Vector3(0, 5, -10), scene);
-camera.setTarget(Vector3.Zero());
+// Cámara temporal, para poder mirar la escena mientras construimos.
+// Se reemplaza por las cámaras reales (explorar/conducir/VR) en la Parte 5.
+const camera = new FreeCamera("cam", new Vector3(0, 15, -40), scene);
+camera.setTarget(new Vector3(0, 0, -20));
 camera.attachControl(canvas, true);
 
 new HemisphericLight("luz", new Vector3(0, 1, 0), scene);
 
-MeshBuilder.CreateGround("suelo", { width: 50, height: 50 }, scene);
-const caja = MeshBuilder.CreateBox("caja", { size: 2 }, scene);
-caja.position.y = 1;
+createWorld(scene);
+const car = createCar(scene);
 
 engine.runRenderLoop(() => scene.render());
 window.addEventListener("resize", () => engine.resize());
