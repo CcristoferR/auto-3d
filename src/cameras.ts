@@ -44,5 +44,5 @@ camExplorar.upperBetaLimit = Math.PI / 2.1;     // no dejar llegar a vista total
     }
   }
 
-  return { alternarModo, getModo: () => modoActual };
+    return { alternarModo, getModo: () => modoActual, camConducir, camExplorar };
 }

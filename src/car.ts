@@ -10,7 +10,7 @@ export function createCar(scene: Scene): TransformNode {
 
   const matCarroceria = new StandardMaterial("matCarroceria", scene);
   matCarroceria.diffuseColor = new Color3(0.75, 0.08, 0.08);
-  matCarroceria.specularColor = new Color3(0.6, 0.6, 0.6); // brillo tipo pintura de auto
+  matCarroceria.specularColor = new Color3(0.25, 0.25, 0.25); // brillo tipo pintura de auto
 
   const carroceria = MeshBuilder.CreateBox("carroceria", { width: 2, height: 0.9, depth: 4 }, scene);
   carroceria.position.y = 0.55;

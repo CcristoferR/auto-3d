@@ -22,10 +22,6 @@ export function createWorld(scene: Scene): MundoResult {
 
   crearMarcasDeCalle(scene);
 
-  const matVentana = new StandardMaterial("matVentana", scene);
-  matVentana.diffuseColor = new Color3(0.2, 0.18, 0.1);
-  matVentana.emissiveColor = new Color3(1, 0.85, 0.5); // ventanas "encendidas"
-
   const obstaculos: Mesh[] = [];
   const numEdificios = 7;
 
@@ -34,11 +30,11 @@ export function createWorld(scene: Scene): MundoResult {
     const z = i * 7 - (numEdificios * 7) / 2;
 
     const edificioIzq = crearEdificio(scene, `edificio_izq_${i}`, -10, z, alturaAleatoria);
-    agregarVentanas(scene, edificioIzq, 1, alturaAleatoria, matVentana);
+    agregarVentanas(scene, edificioIzq, 1, alturaAleatoria);
     obstaculos.push(edificioIzq);
 
     const edificioDer = crearEdificio(scene, `edificio_der_${i}`, 10, z, alturaAleatoria);
-    agregarVentanas(scene, edificioDer, -1, alturaAleatoria, matVentana);
+    agregarVentanas(scene, edificioDer, -1, alturaAleatoria);
     obstaculos.push(edificioDer);
   }
 
@@ -59,9 +55,9 @@ function crearEdificio(scene: Scene, nombre: string, x: number, z: number, altur
   return edificio;
 }
 
-// Filas y columnas de cajas emisivas chicas en la cara del edificio que da
-// a la calle — simulan ventanas encendidas, sin necesitar texturas reales.
-function agregarVentanas(scene: Scene, edificio: Mesh, ladoX: number, altura: number, matVentana: StandardMaterial): void {
+// Ventanas con variación: algunas apagadas, algunas encendidas con distinto
+// brillo — simula un edificio "vivido" en vez de todas las luces iguales.
+function agregarVentanas(scene: Scene, edificio: Mesh, ladoX: number, altura: number): void {
   const filas = Math.max(2, Math.floor(altura / 1.6));
   const columnas = 2;
 
@@ -70,15 +66,25 @@ function agregarVentanas(scene: Scene, edificio: Mesh, ladoX: number, altura: nu
       const ventana = MeshBuilder.CreateBox(`ventana_${edificio.name}_${f}_${c}`, {
         width: 0.5, height: 0.7, depth: 0.05,
       }, scene);
-      ventana.material = matVentana;
       ventana.parent = edificio;
       ventana.position.set(ladoX * 2.02, -altura / 2 + 1.2 + f * 1.6, (c - 0.5) * 1.6);
+
+      const matVentana = new StandardMaterial(`matVentana_${edificio.name}_${f}_${c}`, scene);
+      const encendida = Math.random() > 0.35; // ~65% de las ventanas encendidas
+
+      if (encendida) {
+        const brillo = 0.5 + Math.random() * 0.5; // intensidad variable entre ventanas
+        matVentana.diffuseColor = new Color3(0.2, 0.18, 0.1);
+        matVentana.emissiveColor = new Color3(1 * brillo, 0.85 * brillo, 0.5 * brillo);
+      } else {
+        matVentana.diffuseColor = new Color3(0.05, 0.05, 0.07); // ventana apagada, oscura
+      }
+
+      ventana.material = matVentana;
     }
   }
 }
 
-// Veredas a los costados y línea central segmentada — puro detalle visual,
-// no son obstáculos, el auto pasa sobre ellas sin problema.
 function crearMarcasDeCalle(scene: Scene): void {
   const matVereda = new StandardMaterial("matVereda", scene);
   matVereda.diffuseColor = new Color3(0.55, 0.55, 0.52);

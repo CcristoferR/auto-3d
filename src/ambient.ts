@@ -46,7 +46,6 @@ export function setupAmbient(scene: Scene): Ambiente {
 
   // Halo suave alrededor de lo emisivo (faros del auto, ventanas encendidas).
   const glowLayer = new GlowLayer("glow", scene);
-  glowLayer.intensity = 0.6;
-
+glowLayer.intensity = 0.3;
   return { shadowGenerator, glowLayer };
 }
