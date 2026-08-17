@@ -2,28 +2,35 @@ import { Scene, ArcRotateCamera, FreeCamera, Vector3, TransformNode } from "@bab
 
 export type ModoCamara = "conducir" | "explorar";
 
-// Arma las dos cámaras y devuelve una función para alternar entre ellas.
-export function setupCameras(scene: Scene, canvas: HTMLCanvasElement, carRoot: TransformNode) {
-  // --- Cámara conducir: detrás y arriba del auto, lo sigue por ser su hija ---
+export function setupCameras(scene: Scene, canvas: HTMLCanvasElement, obtenerEntidadActiva: () => TransformNode) {
   const camConducir = new FreeCamera("camConducir", new Vector3(0, 3, -8), scene);
-  camConducir.parent = carRoot;
-  camConducir.setTarget(new Vector3(0, 1, 0));
 
-  // --- Cámara explorar: orbita alrededor de un punto fijo (donde esté el auto al activarla) ---
   const camExplorar = new ArcRotateCamera(
     "camExplorar",
-    -Math.PI / 2,   // alpha: ángulo horizontal inicial
-    Math.PI / 3,    // beta: ángulo vertical inicial (evita quedar mirando desde el piso)
-    10,             // radio: distancia inicial
+    -Math.PI / 2,
+    Math.PI / 3,
+    10,
     Vector3.Zero(),
     scene
   );
-  camExplorar.lowerRadiusLimit = 4;   // no dejar acercarse tanto que se meta dentro del auto
-  camExplorar.upperRadiusLimit = 25;  // ni alejarse tanto que se pierda
-  camExplorar.wheelPrecision = 30;    // sensibilidad del zoom con scroll/pellizco
+  camExplorar.lowerRadiusLimit = 4;
+  camExplorar.upperRadiusLimit = 25;
   camExplorar.wheelPrecision = 30;
-camExplorar.lowerBetaLimit = 0.15;              // no dejar mirar desde abajo del suelo
-camExplorar.upperBetaLimit = Math.PI / 2.1;     // no dejar llegar a vista totalmente cenital/plana
+  camExplorar.lowerBetaLimit = 0.15;
+  camExplorar.upperBetaLimit = Math.PI / 2.1;
+
+  // Reengancha la cámara "conducir" a quien esté activo ahora (auto o
+  // personaje), con un offset distinto para cada uno — en vez de crear
+  // una tercera cámara.
+  function actualizarCamaraSeguimiento(): void {
+    const entidad = obtenerEntidadActiva();
+    camConducir.parent = entidad;
+    const esAuto = entidad.name === "carRoot";
+    camConducir.position = esAuto ? new Vector3(0, 3, -8) : new Vector3(0, 1.8, -3.5);
+    camConducir.setTarget(esAuto ? new Vector3(0, 1, 0) : new Vector3(0, 1.4, 0));
+  }
+
+  actualizarCamaraSeguimiento();
 
   let modoActual: ModoCamara = "conducir";
   scene.activeCamera = camConducir;
@@ -31,7 +38,7 @@ camExplorar.upperBetaLimit = Math.PI / 2.1;     // no dejar llegar a vista total
 
   function alternarModo(): void {
     if (modoActual === "conducir") {
-      camExplorar.setTarget(carRoot.position.clone());
+      camExplorar.setTarget(obtenerEntidadActiva().position.clone());
       scene.activeCamera = camExplorar;
       camExplorar.attachControl(canvas, true);
       camConducir.detachControl();
@@ -44,5 +51,5 @@ camExplorar.upperBetaLimit = Math.PI / 2.1;     // no dejar llegar a vista total
     }
   }
 
-    return { alternarModo, getModo: () => modoActual, camConducir, camExplorar };
+  return { alternarModo, getModo: () => modoActual, camConducir, camExplorar, actualizarCamaraSeguimiento };
 }

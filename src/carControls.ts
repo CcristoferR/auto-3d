@@ -1,6 +1,7 @@
 import { Scene, TransformNode, Mesh } from "@babylonjs/core";
+import type { EstadoControl } from "./controlState";
 
-export function setupCarControls(scene: Scene, carRoot: TransformNode, obstaculos: Mesh[]): void {
+export function setupCarControls(scene: Scene, carRoot: TransformNode, obstaculos: Mesh[], estado: EstadoControl): void {
   const teclas: Record<string, boolean> = {};
 
   window.addEventListener("keydown", (e) => { teclas[e.key.toLowerCase()] = true; });
@@ -13,11 +14,14 @@ export function setupCarControls(scene: Scene, carRoot: TransformNode, obstaculo
 
   let velocidadActual = 0;
 
-  // Por nombre, no por índice — así no importa el orden en que se crean
-  // las piezas del auto (ruedas, luces, cabina, etc.).
   const carroceria = scene.getMeshByName("carroceria") as Mesh;
 
   scene.onBeforeRenderObservable.add(() => {
+    if (estado.entidadActiva !== "auto") {
+      velocidadActual = 0; // se "estaciona" en seco al bajarse
+      return;
+    }
+
     if (teclas["w"] || teclas["arrowup"]) {
       velocidadActual = Math.min(velocidadActual + aceleracion, velocidadMax);
     } else if (teclas["s"] || teclas["arrowdown"]) {
