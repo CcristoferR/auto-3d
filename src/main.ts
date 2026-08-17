@@ -1,20 +1,26 @@
-import { Engine, Scene, HemisphericLight, Vector3 } from "@babylonjs/core";
+import { Engine, Scene } from "@babylonjs/core";
 import { createWorld } from "./world";
 import { createCar } from "./car";
 import { setupCarControls } from "./carControls";
 import { setupCameras } from "./cameras";
 import { setupTouchControls } from "./touchControls";
 import { setupWebXR } from "./webxr";
+import { setupAmbient } from "./ambient";
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
 const engine = new Engine(canvas, true);
 const scene = new Scene(engine);
 
-new HemisphericLight("luz", new Vector3(0, 1, 0), scene);
+const { shadowGenerator } = setupAmbient(scene);
 
-const floorMeshes = createWorld(scene);
+const { floorMeshes, obstaculos } = createWorld(scene);
+floorMeshes.forEach((m) => (m.receiveShadows = true));
+obstaculos.forEach((m) => shadowGenerator.addShadowCaster(m));
+
 const car = createCar(scene);
-setupCarControls(scene, car);
+car.getChildMeshes().forEach((m) => shadowGenerator.addShadowCaster(m));
+
+setupCarControls(scene, car, obstaculos);
 setupTouchControls();
 
 const { alternarModo, getModo } = setupCameras(scene, canvas, car);
